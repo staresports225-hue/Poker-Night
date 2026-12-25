@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#075b37">
+<title>Poker Night – Lund V2</title>
+<style>
+:root{--green:#075b37;--deep:#043b26;--light:#f8fff9;--gold:#e8cb7a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#14794a,var(--green) 55%,var(--deep));color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 13px calc(env(safe-area-inset-bottom) + 22px)}
+main{max-width:520px;margin:auto}
+header{text-align:center;padding:8px 0 17px}
+h1{font-size:27px;letter-spacing:3px;margin:0;font-weight:900}
+header p{font-size:10px;letter-spacing:3px;color:#c5e3d1;margin:5px 0}
+.panel{background:#023d29aa;border:1px solid #ffffff2b;border-radius:19px;padding:14px;margin:11px 0;box-shadow:0 8px 25px #002b1b44}
+h2{font-size:12px;letter-spacing:1.4px;margin:0 0 12px;color:#d9eee0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.player{background:var(--light);color:#164a32;border-radius:14px;padding:11px;min-width:0}
+.player input{display:block;width:100%;border:0;border-bottom:1px solid #c7d9cc;background:transparent;color:#164a32;font-weight:750;font-size:15px;padding:3px 0;outline:none}
+.role{font-size:9px;font-weight:850;letter-spacing:.5px;color:#286143;margin-top:5px;min-height:13px}
+.score{font-size:25px;font-weight:900;margin-top:7px;font-variant-numeric:tabular-nums}
+.small{font-size:9px;color:#6b8575;letter-spacing:1px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.big{font-size:21px;font-weight:850}
+.muted{font-size:11px;color:#c6e2d0}
+button,select,input[type=number]{font:inherit;border:0;border-radius:12px;padding:12px;background:#f8fff9;color:#164a32;font-weight:750}
+button{cursor:pointer;touch-action:manipulation}
+button:active{opacity:.82}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gold{background:var(--gold);color:#3f3211;width:100%;margin-top:10px}
+.soft{background:#e8f4ec;color:#164a32;width:100%}
+.dark{background:#06472c;color:white;border:1px solid #6ca889;width:100%}
+label{display:block;font-size:11px;color:#d5eadc;margin:10px 0 5px}
+select,input[type=number]{width:100%;min-height:44px}
+.status{font-size:11px;color:#d4eadb;min-height:16px;margin-top:9px}
+.note{text-align:center;color:#c6e2d0;font-size:10px;line-height:1.5;padding:7px}
+.hidden{display:none!important}
+@media(max-width:350px){.grid{gap:6px}.player{padding:9px}.score{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>POKER NIGHT</h1><p>LUND EDITION · V2</p></header>
+
+<section class="panel">
+ <div class="line"><h2>SPIELER & PUNKTE</h2><span class="muted" id="roundText">RUNDE 1</span></div>
+ <div class="grid">
+  <div class="player" id="card0"><input id="name0" value="Spieler 1" maxlength="18" aria-label="Name Spieler 1"><div class="role" id="role0">DEALER</div><div class="score" id="score0">0</div><div class="small">PUNKTE</div></div>
+  <div class="player" id="card1"><input id="name1" value="Spieler 2" maxlength="18" aria-label="Name Spieler 2"><div class="role" id="role1">AM ZUG</div><div class="score" id="score1">0</div><div class="small">PUNKTE</div></div>
+  <div class="player" id="card2"><input id="name2" value="Spieler 3" maxlength="18" aria-label="Name Spieler 3"><div class="role" id="role2"></div><div class="score" id="score2">0</div><div class="small">PUNKTE</div></div>
+  <div class="player" id="card3"><input id="name3" value="Spieler 4" maxlength="18" aria-label="Name Spieler 4"><div class="role" id="role3"></div><div class="score" id="score3">0</div><div class="small">PUNKTE</div></div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>REIHENFOLGE</h2>
+ <div class="line"><div><div class="muted">DEALER</div><div class="big" id="dealerDisplay">Spieler 1</div></div><div style="text-align:right"><div class="muted">AM ZUG</div><div class="big" id="turnDisplay">Spieler 2</div></div></div>
+ <div class="buttons"><button class="soft" id="dealerNext">Dealer weiter</button><button class="dark" id="turnNext">Nächster Spieler</button></div>
+</section>
+
+<section class="panel">
+ <h2>RUNDE ERGEBNIS</h2>
+ <label for="winner">Wer hat die Runde gewonnen?</label>
+ <select id="winner"><option value="0">Spieler 1</option><option value="1">Spieler 2</option><option value="2">Spieler 3</option><option value="3">Spieler 4</option></select>
+ <label for="points">Punkte für den Rundensieg</label>
+ <input id="points" type="number" inputmode="numeric" min="0" step="1" value="10">
+ <button class="gold" id="addPoints">Sieg eintragen</button>
+ <div class="status" id="status" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+ <h2>EINSTELLUNGEN</h2>
+ <label for="playerCount">Spieleranzahl</label>
+ <select id="playerCount"><option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4" selected>4 Spieler</option></select>
+ <div class="buttons"><button class="soft" id="newRound">Neue Runde</button><button class="dark" id="reset">Punkte zurücksetzen</button></div>
+</section>
+<p class="note">V2 · Für die gemeinsame Punkteverwaltung am Tisch. Keine Echtgeld-Einsätze oder Transaktionen.<br>Hinweis: Zum Ausführen bitte in Safari öffnen, nicht nur in der Dateien-Vorschau.</p>
+</main>
+<script>
+(function(){
+"use strict";
+var count=4,dealer=0,turn=1,round=1;
+var scores=[0,0,0,0];
+function name(i){var el=document.getElementById("name"+i);return (el.value||"Spieler "+(i+1)).trim()||"Spieler "+(i+1)}
+function showStatus(t){document.getElementById("status").textContent=t}
+function render(){
+ for(var i=0;i<4;i++){
+  var active=i<count;
+  document.getElementById("card"+i).classList.toggle("hidden",!active);
+  document.getElementById("score"+i).textContent=scores[i].toLocaleString("de-DE");
+  document.getElementById("role"+i).textContent=!active?"":(i===dealer?"DEALER":i===turn?"AM ZUG":"SPIELER");
+ }
+ document.getElementById("dealerDisplay").textContent=name(dealer);
+ document.getElementById("turnDisplay").textContent=name(turn);
+ document.getElementById("roundText").textContent="RUNDE "+round;
+ var w=document.getElementById("winner"),old=w.value;
+ w.innerHTML="";
+ for(var j=0;j<count;j++){var o=document.createElement("option");o.value=String(j);o.textContent=name(j);w.appendChild(o)}
+ if(Number(old)<count)w.value=old;
+}
+for(let i=0;i<4;i++){document.getElementById("name"+i).addEventListener("input",render)}
+document.getElementById("playerCount").addEventListener("change",function(){
+ count=Number(this.value);dealer=dealer%count;turn=turn%count;render();showStatus(count+" Spieler ausgewählt.");
+});
+document.getElementById("dealerNext").addEventListener("click",function(){dealer=(dealer+1)%count;turn=(dealer+1)%count;render();showStatus("Dealer-Position weitergegeben.")});
+document.getElementById("turnNext").addEventListener("click",function(){turn=(turn+1)%count;render();showStatus(name(turn)+" ist an der Reihe.")});
+document.getElementById("addPoints").addEventListener("click",function(){
+ var amount=Number(document.getElementById("points").value),idx=Number(document.getElementById("winner").value);
+ if(!Number.isFinite(amount)||amount<0||!Number.isInteger(amount)){showStatus("Bitte eine ganze Punktzahl ab 0 eingeben.");return}
+ scores[idx]+=amount;round++;render();showStatus(name(idx)+" bekommt "+amount+" Punkte.");
+});
+document.getElementById("newRound").addEventListener("click",function(){round++;turn=(dealer+1)%count;render();showStatus("Neue Runde gestartet.")});
+document.getElementById("reset").addEventListener("click",function(){if(window.confirm("Alle Punkte auf 0 setzen?")){scores=[0,0,0,0];round=1;render();showStatus("Punkte zurückgesetzt.")}});
+render();
+})();
+</script>
+</body>
+</html>
